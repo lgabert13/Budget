@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mon Budget</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f5f0;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --text: #1a1a18;
+  --text2: #6b6b65;
+  --text3: #9b9b94;
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.18);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --blue-bg: #E6F1FB; --blue-fg: #185FA5;
+  --green-bg: #EAF3DE; --green-fg: #3B6D11;
+  --amber-bg: #FAEEDA; --amber-fg: #854F0B;
+  --red-bg: #FCEBEB; --red-fg: #A32D2D;
+  --purple-bg: #EEEDFE; --purple-fg: #534AB7;
+  --teal-bg: #E1F5EE; --teal-fg: #0F6E56;
+  --pink-bg: #FBEAF0; --pink-fg: #993556;
+  --coral-bg: #FAECE7; --coral-fg: #993C1D;
+  --gray-bg: #F1EFE8; --gray-fg: #5F5E5A;
+  --brown-bg: #FAEEDA; --brown-fg: #633806;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a18;--surface:#242420;--surface2:#2e2e29;
+    --text:#f0efe9;--text2:#9b9b94;--text3:#6b6b65;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto}
+.hdr{background:var(--surface);border-bottom:0.5px solid var(--border);padding:14px 16px;position:sticky;top:0;z-index:20}
+.hdr h1{font-size:17px;font-weight:500}
+.hdr p{font-size:12px;color:var(--text2);margin-top:2px}
+.tabs{display:flex;background:var(--surface);border-bottom:0.5px solid var(--border);position:sticky;top:52px;z-index:19}
+.tab{flex:1;padding:10px 2px;font-size:12px;border:none;background:none;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all .15s;font-family:inherit}
+.tab.active{color:var(--text);border-bottom-color:#185FA5;font-weight:500}
+.sec{padding:14px 16px;display:none}
+.sec.active{display:block}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mcard{background:var(--surface2);border-radius:var(--radius-sm);padding:12px}
+.mcard label{font-size:11px;color:var(--text2);display:block;margin-bottom:3px}
+.mcard .val{font-size:18px;font-weight:500}
+.val.ok{color:#3B6D11}.val.warn{color:#854F0B}.val.over{color:#A32D2D}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h3{font-size:14px;font-weight:500;margin-bottom:12px}
+.frow{margin-bottom:10px}
+.frow label{font-size:12px;color:var(--text2);display:block;margin-bottom:3px}
+.frow input,.frow select{width:100%;padding:9px 11px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;background:var(--surface);color:var(--text);font-family:inherit;outline:none}
+.frow input:focus,.frow select:focus{border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,0.15)}
+.btn{width:100%;padding:11px;border-radius:var(--radius-sm);font-size:14px;cursor:pointer;font-weight:500;border:none;font-family:inherit;transition:opacity .15s}
+.btn:active{opacity:.85}
+.btn-p{background:#185FA5;color:#fff}
+.btn-s{background:var(--surface2);color:var(--text);border:0.5px solid var(--border2)}
+.bud-item{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.bud-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bud-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bud-title{font-size:14px;font-weight:500}
+.bud-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.bud-actions{margin-left:auto;display:flex;gap:6px}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;padding:4px;font-family:inherit}
+.pbar-wrap{margin-bottom:8px}
+.pbar-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.pbar-top span{color:var(--text)}
+.pbar-top small{color:var(--text2)}
+.pbar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.pfill{height:100%;border-radius:99px;transition:width .4s ease}
+.pbar-foot{display:flex;justify-content:space-between;font-size:11px;margin-top:3px;color:var(--text2)}
+.tx-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.tx-item:last-child{border-bottom:none}
+.tx-l{display:flex;align-items:center;gap:9px}
+.tx-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-name{font-size:13px}
+.tx-meta{font-size:11px;color:var(--text2);margin-top:1px}
+.tx-amt{font-size:14px;font-weight:500;color:#A32D2D}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500;margin-left:5px}
+.badge.ok{background:#EAF3DE;color:#27500A}
+.badge.warn{background:#FAEEDA;color:#633806}
+.badge.over{background:#FCEBEB;color:#791F1F}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mnav button{background:none;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:5px 12px;cursor:pointer;color:var(--text);font-size:13px;font-family:inherit}
+.mnav span{font-size:14px;font-weight:500}
+.chart-wrap{position:relative;width:100%;height:220px;margin-top:8px}
+.empty{text-align:center;padding:22px 0;color:var(--text2);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0}
+.modal{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:20px;width:100%;max-width:430px;border:0.5px solid var(--border)}
+.modal h3{font-size:15px;font-weight:500;margin-bottom:16px}
+.modal-footer{display:flex;gap:8px;margin-top:14px}
+.modal-footer .btn{flex:1}
+.color-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:4px}
+.color-opt{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:border .15s}
+.color-opt.sel{border-color:var(--text)}
+.hidden{display:none!important}
+.top-btn-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.top-btn-row span{font-size:14px;font-weight:500}
+.top-btn-row button{background:#185FA5;color:#fff;border:none;border-radius:var(--radius-sm);padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1><i class="ti ti-wallet"></i> Mon budget</h1>
+  <p id="hdr-month"></p>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="goTab('accueil',this)"><i class="ti ti-home"></i> Accueil</button>
+  <button class="tab" onclick="goTab('budgets',this)"><i class="ti ti-target"></i> Budgets</button>
+  <button class="tab" onclick="goTab('ajout',this)"><i class="ti ti-plus"></i> Dépense</button>
+  <button class="tab" onclick="goTab('stats',this)"><i class="ti ti-chart-bar"></i> Stats</button>
+</div>
+
+<!-- ACCUEIL -->
+<div id="tab-accueil" class="sec active">
+  <div class="mnav">
+    <button onclick="chMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+    <span id="nav-month"></span>
+    <button onclick="chMonth(1)"><i class="ti ti-chevron-right"></i></button>
+  </div>
+  <div class="mgrid">
+    <div class="mcard"><label>Total dépensé</label><div class="val" id="m-dep">0 CHF</div></div>
+    <div class="mcard"><label>Budget total</label><div class="val" id="m-bud">0 CHF</div></div>
+    <div class="mcard"><label>Restant</label><div class="val" id="m-rest">— CHF</div></div>
+    <div class="mcard"><label>Avancement</label><div class="val" id="m-pct">—</div></div>
+  </div>
+  <div class="card">
+    <h3>Budgets du mois</h3>
+    <div id="home-budgets"><div class="empty">Aucun budget défini</div></div>
+  </div>
+  <div class="card">
+    <h3>Dernières dépenses</h3>
+    <div id="home-txs"><div class="empty">Aucune dépense ce mois</div></div>
+  </div>
+</div>
+
+<!-- BUDGETS -->
+<div id="tab-budgets" class="sec">
+  <div class="top-btn-row">
+    <span>Mes budgets</span>
+    <button onclick="openNewBudget()"><i class="ti ti-plus"></i> Nouveau</button>
+  </div>
+  <div id="bud-list"><div class="empty">Créez votre premier budget</div></div>
+</div>
+
+<!-- AJOUT -->
+<div id="tab-ajout" class="sec">
+  <div class="card">
+    <h3>Nouvelle dépense</h3>
+    <div class="frow"><label>Montant (CHF)</label><input type="number" id="in-amt" placeholder="0.00" min="0" step="0.01" inputmode="decimal"></div>
+    <div class="frow"><label>Budget / catégorie</label><select id="in-cat"><option value="">-- Choisir --</option></select></div>
+    <div class="frow"><label>Description</label><input type="text" id="in-desc" placeholder="Ex: Migros, CFF..."></div>
+    <div class="frow"><label>Date</label><input type="date" id="in-date"></div>
+    <button class="btn btn-p" onclick="addTx()">Enregistrer</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="tab-stats" class="sec">
+  <div class="mnav">
+    <button onclick="chMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+    <span id="stat-month"></span>
+    <button onclick="chMonth(1)"><i class="ti ti-chevron-right"></i></button>
+  </div>
+  <div class="card">
+    <h3>Répartition par catégorie</h3>
+    <div class="chart-wrap"><canvas id="pieChart" role="img" aria-label="Répartition des dépenses par catégorie"></canvas></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Prévu vs réel</h3>
+    <div id="stat-bars"></div>
+  </div>
+</div>
+
+<!-- MODAL BUDGET -->
+<div id="modal-wrap" class="overlay hidden">
+  <div class="modal">
+    <h3 id="modal-title">Nouveau budget</h3>
+    <div class="frow"><label>Nom</label><input type="text" id="bud-name" placeholder="Ex: Alimentation"></div>
+    <div class="frow"><label>Montant prévisionnel (CHF)</label><input type="number" id="bud-amt" placeholder="0" min="0" step="10" inputmode="decimal"></div>
+    <div class="frow"><label>Icône</label>
+      <select id="bud-icon">
+        <option value="ti-home">Logement</option>
+        <option value="ti-shopping-cart">Alimentation</option>
+        <option value="ti-car">Transport</option>
+        <option value="ti-heart">Santé</option>
+        <option value="ti-confetti">Loisirs</option>
+        <option value="ti-shirt">Vêtements</option>
+        <option value="ti-piggy-bank">Épargne</option>
+        <option value="ti-device-mobile">Téléphone</option>
+        <option value="ti-tools">Maison</option>
+        <option value="ti-plane">Voyage</option>
+        <option value="ti-book">Éducation</option>
+        <option value="ti-dots">Autre</option>
+      </select>
+    </div>
+    <div class="frow"><label>Couleur</label><div class="color-grid" id="color-grid"></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-s" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-p" onclick="saveBudget()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const COLORS=[
+  {bg:'#E6F1FB',fg:'#185FA5'},{bg:'#EAF3DE',fg:'#3B6D11'},
+  {bg:'#FAEEDA',fg:'#854F0B'},{bg:'#FCEBEB',fg:'#A32D2D'},
+  {bg:'#EEEDFE',fg:'#534AB7'},{bg:'#E1F5EE',fg:'#0F6E56'},
+  {bg:'#FBEAF0',fg:'#993556'},{bg:'#FAECE7',fg:'#993C1D'},
+  {bg:'#F1EFE8',fg:'#5F5E5A'},{bg:'#FAEEDA',fg:'#633806'}
+];
+const MFR=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+let S={budgets:[],transactions:[],cy:new Date().getFullYear(),cm:new Date().getMonth()};
+let editId=null,selColor=0,pieInst=null;
+
+function lsGet(){try{const d=localStorage.getItem('monbudget');return d?JSON.parse(d):null;}catch(e){return null;}}
+function lsSet(){try{localStorage.setItem('monbudget',JSON.stringify(S));}catch(e){}}
+
+function init(){
+  const d=lsGet();
+  if(d){S.budgets=d.budgets||[];S.transactions=d.transactions||[];if(d.cy)S.cy=d.cy;if(d.cm!==undefined)S.cm=d.cm;}
+  document.getElementById('in-date').value=new Date().toISOString().split('T')[0];
+  buildColorGrid();renderAll();
+}
+
+function mkey(y,m){return y+'-'+String(m+1).padStart(2,'0')}
+function curKey(){return mkey(S.cy,S.cm)}
+function txForMonth(y,m){const k=mkey(y,m);return S.transactions.filter(t=>t.date.startsWith(k))}
+function spentFor(id,y,m){return txForMonth(y,m).filter(t=>t.budId===id).reduce((s,t)=>s+t.amount,0)}
+
+function goTab(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='stats')renderCharts();
+  if(id==='ajout')fillCatSelect();
+}
+
+function chMonth(d){
+  S.cm+=d;if(S.cm<0){S.cm=11;S.cy--;}if(S.cm>11){S.cm=0;S.cy++;}
+  renderAll();
+}
+
+function renderAll(){
+  const lbl=MFR[S.cm]+' '+S.cy;
+  ['hdr-month','nav-month','stat-month'].forEach(id=>document.getElementById(id).textContent=lbl);
+  renderMetrics();renderHomeBudgets();renderHomeTxs();renderBudList();
+}
+
+function renderMetrics(){
+  const txs=txForMonth(S.cy,S.cm);
+  const dep=txs.reduce((s,t)=>s+t.amount,0);
+  const bud=S.budgets.reduce((s,b)=>s+(parseFloat(b.amount)||0),0);
+  const rest=bud-dep;
+  const pct=bud>0?Math.round(dep/bud*100):0;
+  document.getElementById('m-dep').textContent=dep.toFixed(2)+' CHF';
+  document.getElementById('m-bud').textContent=bud.toFixed(2)+' CHF';
+  const re=document.getElementById('m-rest');
+  re.textContent=bud>0?rest.toFixed(2)+' CHF':'— CHF';
+  re.className='val '+(bud===0?'':(rest<0?'over':rest<bud*0.1?'warn':'ok'));
+  const pe=document.getElementById('m-pct');
+  pe.textContent=bud>0?pct+'%':'—';
+  pe.className='val '+(pct>100?'over':pct>80?'warn':'ok');
+}
+
+function budStatus(spent,amount){
+  const p=amount>0?spent/amount:0;
+  if(p>=1)return{cls:'over',label:'Dépassé'};
+  if(p>=0.8)return{cls:'warn',label:'Attention'};
+  return{cls:'ok',label:'OK'};
+}
+
+function renderHomeBudgets(){
+  const el=document.getElementById('home-budgets');
+  if(!S.budgets.length){el.innerHTML='<div class="empty">Aucun budget défini</div>';return;}
+  el.innerHTML=S.budgets.map(b=>{
+    const spent=spentFor(b.id,S.cy,S.cm);
+    const amt=parseFloat(b.amount)||0;
+    const pct=amt>0?Math.min(100,Math.round(spent/amt*100)):0;
+    const over=amt>0&&spent>amt;
+    const st=budStatus(spent,amt);
+    const c=COLORS[b.color||0];
+    return`<div class="pbar-wrap">
+      <div class="pbar-top">
+        <span><i class="ti ${b.icon||'ti-tag'}" style="font-size:13px;margin-right:3px"></i>${b.name}<span class="badge ${st.cls}">${st.label}</span></span>
+        <small>${spent.toFixed(0)} / ${amt.toFixed(0)} CHF</small>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%;background:${over?'#A32D2D':c.fg}"></div></div>
+      <div class="pbar-foot"><span>${pct}% utilisé</span><span style="color:${over?'#A32D2D':'#3B6D11'}">${over?'−':'+'}${Math.abs(amt-spent).toFixed(0)} CHF</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderHomeTxs(){
+  const el=document.getElementById('home-txs');
+  const txs=txForMonth(S.cy,S.cm).slice(-5).reverse();
+  if(!txs.length){el.innerHTML='<div class="empty">Aucune dépense ce mois</div>';return;}
+  el.innerHTML=txs.map(t=>{
+    const b=S.budgets.find(b=>b.id===t.budId);
+    const c=b?COLORS[b.color||0]:COLORS[8];
+    return`<div class="tx-item">
+      <div class="tx-l">
+        <div class="tx-icon" style="background:${c.bg};color:${c.fg}"><i class="ti ${b?b.icon:'ti-tag'}"></i></div>
+        <div><div class="tx-name">${t.desc||b?.name||'Dépense'}</div><div class="tx-meta">${b?.name||'—'} · ${t.date.slice(5).replace('-','/')}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="tx-amt">-${t.amount.toFixed(2)}</span>
+        <button class="icon-btn" onclick="delTx('${t.id}')" aria-label="Supprimer"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBudList(){
+  const el=document.getElementById('bud-list');
+  if(!S.budgets.length){el.innerHTML='<div class="empty">Créez votre premier budget</div>';return;}
+  el.innerHTML=S.budgets.map(b=>{
+    const spent=spentFor(b.id,S.cy,S.cm);
+    const amt=parseFloat(b.amount)||0;
+    const pct=amt>0?Math.min(100,Math.round(spent/amt*100)):0;
+    const over=amt>0&&spent>amt;
+    const st=budStatus(spent,amt);
+    const c=COLORS[b.color||0];
+    const txcount=txForMonth(S.cy,S.cm).filter(t=>t.budId===b.id).length;
+    return`<div class="bud-item">
+      <div class="bud-header">
+        <div class="bud-icon" style="background:${c.bg};color:${c.fg}"><i class="ti ${b.icon||'ti-tag'}"></i></div>
+        <div>
+          <div class="bud-title">${b.name}<span class="badge ${st.cls}">${st.label}</span></div>
+          <div class="bud-sub">${txcount} dépense${txcount!==1?'s':''} · ${MFR[S.cm]}</div>
+        </div>
+        <div class="bud-actions">
+          <button class="icon-btn" onclick="openEditBudget('${b.id}')" aria-label="Modifier"><i class="ti ti-edit"></i></button>
+          <button class="icon-btn" onclick="delBudget('${b.id}')" aria-label="Supprimer"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="pbar-top">
+        <span style="font-size:13px">${spent.toFixed(2)} CHF dépensés</span>
+        <small>sur ${amt.toFixed(2)} CHF prévus</small>
+      </div>
+      <div class="pbar" style="margin-top:6px"><div class="pfill" style="width:${pct}%;background:${over?'#A32D2D':c.fg}"></div></div>
+      <div class="pbar-foot" style="margin-top:4px">
+        <span>${pct}% du budget</span>
+        <span style="color:${over?'#A32D2D':'#3B6D11'}">${over?'Dépassement':'Reste'} ${Math.abs(amt-spent).toFixed(2)} CHF</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function fillCatSelect(){
+  const sel=document.getElementById('in-cat');
+  sel.innerHTML='<option value="">-- Choisir --</option>'+S.budgets.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+}
+
+function addTx(){
+  const amt=parseFloat(document.getElementById('in-amt').value);
+  const budId=document.getElementById('in-cat').value;
+  const desc=document.getElementById('in-desc').value.trim();
+  const date=document.getElementById('in-date').value;
+  if(!amt||amt<=0){alert('Montant invalide.');return;}
+  if(!budId){alert('Choisissez un budget.');return;}
+  if(!date){alert('Date requise.');return;}
+  S.transactions.push({id:Date.now().toString(),amount:amt,budId,desc,date});
+  lsSet();
+  document.getElementById('in-amt').value='';
+  document.getElementById('in-desc').value='';
+  goTab('accueil',document.querySelector('.tab'));
+  document.querySelector('.tab').classList.add('active');
+  renderAll();
+}
+
+function delTx(id){
+  if(!confirm('Supprimer cette dépense ?'))return;
+  S.transactions=S.transactions.filter(t=>t.id!==id);
+  lsSet();renderAll();
+}
+
+function buildColorGrid(){
+  document.getElementById('color-grid').innerHTML=COLORS.map((c,i)=>
+    `<div class="color-opt${i===0?' sel':''}" style="background:${c.fg}" onclick="selCol(${i})" data-i="${i}" title="Couleur ${i+1}"></div>`
+  ).join('');
+}
+
+function selCol(i){
+  selColor=i;
+  document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('sel',parseInt(el.dataset.i)===i));
+}
+
+function openNewBudget(){
+  editId=null;selColor=0;
+  document.getElementById('modal-title').textContent='Nouveau budget';
+  document.getElementById('bud-name').value='';
+  document.getElementById('bud-amt').value='';
+  document.getElementById('bud-icon').value='ti-home';
+  selCol(0);
+  document.getElementById('modal-wrap').classList.remove('hidden');
+}
+
+function openEditBudget(id){
+  const b=S.budgets.find(b=>b.id===id);if(!b)return;
+  editId=id;
+  document.getElementById('modal-title').textContent='Modifier le budget';
+  document.getElementById('bud-name').value=b.name;
+  document.getElementById('bud-amt').value=b.amount;
+  document.getElementById('bud-icon').value=b.icon||'ti-home';
+  selCol(b.color||0);
+  document.getElementById('modal-wrap').classList.remove('hidden');
+}
+
+function closeModal(){document.getElementById('modal-wrap').classList.add('hidden');}
+
+function saveBudget(){
+  const name=document.getElementById('bud-name').value.trim();
+  const amount=parseFloat(document.getElementById('bud-amt').value);
+  const icon=document.getElementById('bud-icon').value;
+  if(!name){alert('Nom requis.');return;}
+  if(!amount||amount<=0){alert('Montant invalide.');return;}
+  if(editId){
+    const b=S.budgets.find(b=>b.id===editId);
+    if(b){b.name=name;b.amount=amount;b.icon=icon;b.color=selColor;}
+  }else{
+    S.budgets.push({id:Date.now().toString(),name,amount,icon,color:selColor});
+  }
+  closeModal();lsSet();renderAll();
+}
+
+function delBudget(id){
+  if(!confirm('Supprimer ce budget et ses dépenses associées ?'))return;
+  S.budgets=S.budgets.filter(b=>b.id!==id);
+  S.transactions=S.transactions.filter(t=>t.budId!==id);
+  lsSet();renderAll();
+}
+
+function renderCharts(){
+  const txs=txForMonth(S.cy,S.cm);
+  const labels=[],data=[],bgColors=[];
+  S.budgets.forEach(b=>{
+    const s=spentFor(b.id,S.cy,S.cm);
+    if(s>0){labels.push(b.name);data.push(parseFloat(s.toFixed(2)));bgColors.push(COLORS[b.color||0].fg);}
+  });
+  if(pieInst)pieInst.destroy();
+  if(data.length){
+    pieInst=new Chart(document.getElementById('pieChart'),{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:bgColors,borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:8,boxWidth:12}}}}
+    });
+  }
+  const sb=document.getElementById('stat-bars');
+  if(!S.budgets.length){sb.innerHTML='<div class="empty">Aucun budget défini</div>';return;}
+  sb.innerHTML=S.budgets.map(b=>{
+    const spent=spentFor(b.id,S.cy,S.cm);
+    const amt=parseFloat(b.amount)||0;
+    const pct=amt>0?Math.min(100,Math.round(spent/amt*100)):0;
+    const over=spent>amt&&amt>0;
+    const c=COLORS[b.color||0];
+    return`<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+        <span style="font-weight:500"><i class="ti ${b.icon}" style="font-size:12px;margin-right:3px"></i>${b.name}</span>
+        <span style="color:${over?'#A32D2D':'var(--text2)'}">${spent.toFixed(0)} / ${amt.toFixed(0)} CHF</span>
+      </div>
+      <div style="position:relative;height:16px;background:var(--surface2);border-radius:99px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${over?'#A32D2D':c.fg};border-radius:99px;transition:width .4s"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px;color:var(--text2)">
+        <span>${pct}%</span>
+        <span style="color:${over?'#A32D2D':'#3B6D11'}">${over?'−':'+'}${Math.abs(amt-spent).toFixed(0)} CHF</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('modal-wrap').addEventListener('click',function(e){if(e.target===this)closeModal();});
+init();
+</script>
+</body>
+</html>
